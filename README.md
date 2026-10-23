@@ -1,103 +1,94 @@
-# Gender-and-Age-Detection   <img alt="GitHub" src="https://img.shields.io/github/license/smahesh29/Gender-and-Age-Detection">
+# Gender and Age Detection
 
+**Detects faces in an image or webcam feed and predicts each person's gender and age range, using pretrained deep-learning models in OpenCV.**
 
-<h2>Objective :</h2>
-<p>To build a gender and age detector that can approximately guess the gender and age of the person (face) in a picture or through webcam.</p>
+![Python](https://img.shields.io/badge/Python-3.x-3776AB?logo=python&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-DNN-5C3EE8?logo=opencv&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
 
-<h2>About the Project :</h2>
-<p>In this Python Project, I had used Deep Learning to accurately identify the gender and age of a person from a single image of a face. I used the models trained by <a href="https://talhassner.github.io/home/projects/Adience/Adience-data.html">Tal Hassner and Gil Levi</a>. The predicted gender may be one of ‘Male’ and ‘Female’, and the predicted age may be one of the following ranges- (0 – 2), (4 – 6), (8 – 12), (15 – 20), (25 – 32), (38 – 43), (48 – 53), (60 – 100) (8 nodes in the final softmax layer). It is very difficult to accurately guess an exact age from a single image because of factors like makeup, lighting, obstructions, and facial expressions. And so, I made this a classification problem instead of making it one of regression.</p>
+> **Credit:** This project is based on [smahesh29/Gender-and-Age-Detection](https://github.com/smahesh29/Gender-and-Age-Detection) by Mahesh Sawant. The age and gender models were trained by [Gil Levi and Tal Hassner](https://talhassner.github.io/home/projects/Adience/Adience-data.html) on the Adience dataset. I used it to learn how CNN inference pipelines work in OpenCV, and changed the script so it only prints a prediction when it changes.
 
-<h2>Dataset :</h2>
-<p>For this python project, I had used the Adience dataset; the dataset is available in the public domain and you can find it <a href="https://www.kaggle.com/ttungl/adience-benchmark-gender-and-age-classification">here</a>. This dataset serves as a benchmark for face photos and is inclusive of various real-world imaging conditions like noise, lighting, pose, and appearance. The images have been collected from Flickr albums and distributed under the Creative Commons (CC) license. It has a total of 26,580 photos of 2,284 subjects in eight age ranges (as mentioned above) and is about 1GB in size. The models I used had been trained on this dataset.</p>
+<p align="center">
+  <img src="Example/Detecting age and gender man1.png" width="45%" />
+  <img src="Example/Detecting age and gender girl1.png" width="45%" />
+</p>
 
-<h2>Additional Python Libraries Required :</h2>
-<ul>
-  <li>OpenCV</li>
-  
-       pip install opencv-python
-</ul>
-<ul>
- <li>argparse</li>
-  
-       pip install argparse
-</ul>
+## How it works
 
-<h2>The contents of this Project :</h2>
-<ul>
-  <li>opencv_face_detector.pbtxt</li>
-  <li>opencv_face_detector_uint8.pb</li>
-  <li>age_deploy.prototxt</li>
-  <li>age_net.caffemodel</li>
-  <li>gender_deploy.prototxt</li>
-  <li>gender_net.caffemodel</li>
-  <li>a few pictures to try the project on</li>
-  <li>detect.py</li>
- </ul>
- <p>For face detection, we have a .pb file- this is a protobuf file (protocol buffer); it holds the graph definition and the trained weights of the model. We can use this to run the trained model. And while a .pb file holds the protobuf in binary format, one with the .pbtxt extension holds it in text format. These are TensorFlow files. For age and gender, the .prototxt files describe the network configuration and the .caffemodel file defines the internal states of the parameters of the layers.</p>
- 
- <h2>Usage :</h2>
- <ul>
-  <li>Download my Repository</li>
-  <li>Open your Command Prompt or Terminal and change directory to the folder where all the files are present.</li>
-  <li><b>Detecting Gender and Age of face in Image</b> Use Command :</li>
-  
-      python detect.py --image <image_name>
-</ul>
-  <p><b>Note: </b>The Image should be present in same folder where all the files are present</p> 
-<ul>
-  <li><b>Detecting Gender and Age of face through webcam</b> Use Command :</li>
-  
-      python detect.py
-</ul>
-<ul>
-  <li>Press <b>Ctrl + C</b> to stop the program execution.</li>
-</ul>
+```
+Image / webcam frame
+      │
+      ▼
+Face detector (OpenCV DNN, SSD)  ──►  face boxes with confidence > 0.7
+      │
+      ▼  crop each face (+20 px padding), resize to 227×227, subtract mean
+      │
+      ├──►  Gender CNN (Caffe)  ──►  Male / Female
+      └──►  Age CNN (Caffe)     ──►  one of 8 age ranges
+      │
+      ▼
+Boxes and labels drawn on the frame
+```
 
-# Working:
-[![Watch the video](https://img.youtube.com/vi/ReeccRD21EU/0.jpg)](https://youtu.be/ReeccRD21EU)
+- **Age is treated as classification, not regression.** Guessing an exact age from one photo is unreliable (lighting, makeup, pose), so the model predicts one of 8 ranges: 0–2, 4–6, 8–12, 15–20, 25–32, 38–43, 48–53, 60–100.
+- **Dataset:** [Adience](https://www.kaggle.com/ttungl/adience-benchmark-gender-and-age-classification): 26,580 Flickr photos of 2,284 people taken in real-world conditions.
 
-<h2>Examples :</h2>
-<p><b>NOTE:- I downloaded the images from Google,if you have any query or problem i can remove them, i just used it for Educational purpose.</b></p>
+## Model files
 
-    >python detect.py --image girl1.jpg
-    Gender: Female
-    Age: 25-32 years
-    
-<img src="Example/Detecting age and gender girl1.png">
+| File | What it is |
+|---|---|
+| `opencv_face_detector.pbtxt`, `opencv_face_detector_uint8.pb` | Face detector (TensorFlow graph) |
+| `age_deploy.prototxt`, `age_net.caffemodel` | Age network definition and weights (Caffe) |
+| `gender_deploy.prototxt`, `gender_net.caffemodel` | Gender network definition and weights (Caffe) |
 
-    >python detect.py --image girl2.jpg
-    Gender: Female
-    Age: 8-12 years
-    
-<img src="Example/Detecting age and gender girl2.png">
+## Getting started
 
-    >python detect.py --image kid1.jpg
-    Gender: Male
-    Age: 4-6 years    
-    
-<img src="Example/Detecting age and gender kid1.png">
+```bash
+git clone https://github.com/JahnaviPasupuleti45/Gender-and-Age-Detection.git
+cd Gender-and-Age-Detection
+pip install opencv-python
+```
 
-    >python detect.py --image kid2.jpg
-    Gender: Female
-    Age: 4-6 years  
-    
-<img src="Example/Detecting age and gender kid2.png">
+**On an image** (the image must be in the project folder):
 
-    >python detect.py --image man1.jpg
-    Gender: Male
-    Age: 38-43 years
-    
-<img src="Example/Detecting age and gender man1.png">
+```bash
+python detect.py --image man1.jpg
+```
 
-    >python detect.py --image man2.jpg
-    Gender: Male
-    Age: 25-32 years
-    
-<img src="Example/Detecting age and gender man2.png">
+**From your webcam:**
 
-    >python detect.py --image woman1.jpg
-    Gender: Female
-    Age: 38-43 years
-    
-<img src="Example/Detecting age and gender woman1.png">
-              
+```bash
+python detect.py
+```
+
+Press any key in the image window, or `Ctrl + C` in the terminal, to stop.
+
+## Example output
+
+```
+> python detect.py --image girl1.jpg
+Gender: Female, Age: 25-32 years
+
+> python detect.py --image kid1.jpg
+Gender: Male, Age: 4-6 years
+
+> python detect.py --image man1.jpg
+Gender: Male, Age: 38-43 years
+```
+
+More results are in the [`Example/`](Example) folder.
+
+## Limitations
+
+- Predictions are approximate, especially for faces that are side-on, poorly lit or partly covered.
+- The Adience dataset is not balanced across all demographics, so accuracy varies between groups.
+
+## Ideas for improvement
+
+- [ ] Fine-tune a modern CNN (e.g. MobileNet in TensorFlow/Keras) on Adience and compare accuracy
+- [ ] Report accuracy on a held-out test set
+- [ ] Wrap the model in a small web app (Streamlit or Flask)
+
+---
+
+Sample images were downloaded from the web for educational use only. Open an issue if you want one removed.
